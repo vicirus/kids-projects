@@ -50,6 +50,7 @@ input[type=range]{flex:1 1 220px;accent-color:var(--coral);height:44px}
     <button id="read" aria-pressed="false">Read it to me</button>
     <input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="Story position">
   </div>
+  <p class="note" id="vstat" aria-live="polite"></p>
   <div class="chips" id="chips"></div>
   <p class="note">Jackson and Frank, the pools, the seaweed and the crabs all come from Jamie's drawing and his telling of the story.</p>
   <nav class="more"><h2>More kids' projects</h2><div>
@@ -339,8 +340,14 @@ function pickVoice(){if(!SS)return null;const vs=SS.getVoices().filter(v=>/^en/i
  for(const r of[/premium/i,/enhanced/i,/natural/i,/neural/i,/siri/i,/google us english/i,/^(ava|samantha|allison|zoe|evan|nathan|serena|daniel)\b/i]){const v=vs.find(v=>r.test(v.name));if(v)return v}
  return vs.find(v=>v.lang=='en-US'&&v.localService)||vs.find(v=>v.lang=='en-US')||vs[0]||null}
 if(SS){voice=pickVoice();try{SS.addEventListener('voiceschanged',()=>{voice=pickVoice()})}catch(e){}}
-function say(txt,force){if((!reading&&!force)||!SS||!txt)return;try{const u=new SpeechSynthesisUtterance(txt);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-US';u.rate=.92;u.pitch=1.05;
- if(SS.speaking||SS.pending){SS.cancel();setTimeout(()=>SS.speak(u),80)}else SS.speak(u)}catch(e){}}
+const vstat=document.getElementById('vstat');let badVoice=false;
+function status(t){if(vstat)vstat.textContent=t}
+function say(txt,force,plain){if((!reading&&!force)||!txt)return;if(!SS){status('This browser can\'t read aloud. Try opening the page in Safari or Chrome.');return}
+ try{const u=new SpeechSynthesisUtterance(txt),useV=voice&&!badVoice&&!plain;if(useV){u.voice=voice;u.lang=voice.lang}else u.lang='en-US';u.rate=.92;u.pitch=1.05;u.volume=1;
+  let started=false;u.onstart=()=>{started=true;status('Voice: '+(useV?voice.name:'device default'))};
+  u.onerror=e=>{if(e.error=='interrupted'||e.error=='canceled')return;if(useV){badVoice=true;say(txt,true,true)}else status('Speech error: '+e.error)};
+  setTimeout(()=>{if(!started&&reading){if(useV){badVoice=true;SS.cancel();say(txt,true,true)}else status('No sound? Check the silent switch and volume, and open the page in Safari.')}},2500);
+  if(SS.speaking||SS.pending){SS.cancel();setTimeout(()=>SS.speak(u),80)}else SS.speak(u)}catch(e){status('Speech error: '+e.message)}}
 function capUpdate(si,p){const c=S[si].c(p);if(c!==lastCap){lastCap=c;cap.textContent=c;if(playing)say(c)}}
 function onScene(si){[...chips.children].forEach((b,i)=>b.classList.toggle('on',i===si));if(si==1||si==4)ripples.length=0}
 function ui(){playB.textContent=playing?'Pause':(T>=TOT?'Play again':'Play')}
