@@ -1,0 +1,45 @@
+{
+  "puzzles": [
+    {
+      "id": "jungle-waterhole",
+      "name": "Jungle Waterhole",
+      "brand": "Ravensburger",
+      "boxPieces": 100,
+      "rows": 8,
+      "cols": 13,
+      "added": "2026-12-06",
+      "refs": [
+        { "src": "puzzles/jungle-waterhole/finished.jpg", "kind": "finished" },
+        { "src": "puzzles/jungle-waterhole/box.jpg", "kind": "box" }
+      ],
+      "landmarks": [
+        { "name": "the red flower", "row": 0, "col": 0 },
+        { "name": "the leopard cub", "row": 0, "col": 3 },
+        { "name": "the lions", "row": 0, "col": 8 },
+        { "name": "the mother leopard", "row": 1, "col": 1 },
+        { "name": "the big tree branch", "row": 1, "col": 4 },
+        { "name": "the little giraffes", "row": 1, "col": 6 },
+        { "name": "the big bird", "row": 1, "col": 8 },
+        { "name": "the big elephant", "row": 2, "col": 5 },
+        { "name": "the waterfall", "row": 2, "col": 9 },
+        { "name": "the giraffes", "row": 2, "col": 11 },
+        { "name": "the antelope", "row": 3, "col": 3 },
+        { "name": "the baby elephant", "row": 3, "col": 7 },
+        { "name": "the zebras", "row": 3, "col": 9 },
+        { "name": "the crocodile", "row": 4, "col": 3 },
+        { "name": "the big gorilla", "row": 4, "col": 9 },
+        { "name": "the snake", "row": 5, "col": 0 },
+        { "name": "the mother gorilla", "row": 5, "col": 10 },
+        { "name": "the chameleon", "row": 5, "col": 11 },
+        { "name": "the big hippo", "row": 6, "col": 2 },
+        { "name": "the baby hippo", "row": 6, "col": 4 },
+        { "name": "the big grey rock", "row": 6, "col": 7 },
+        { "name": "the baby gorilla", "row": 6, "col": 10 },
+        { "name": "the pink flower", "row": 6, "col": 12 }
+      ],
+      "log": [
+        { "date": "2026-12-06", "who": "Miles", "hints": 0, "note": "Finished! This photo is now the hint picture." }
+      ]
+    }
+  ]
+}

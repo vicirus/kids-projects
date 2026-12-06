@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Miles's Puzzle Helper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly helper at the puzzle table, short and encouraging
+   IDEA: a wooden puzzle table with a spotlight that shows where the piece goes
+   COLOUR and TYPE: deep jungle green, warm table wood, sunflower yellow; Fredoka
+   LAYOUT: one column on phones; picture first, big buttons under it */
+:root{color-scheme:dark;--bg:#0f241b;--card:#173527;--line:#2b5a43;--ink:#f3f7ef;--soft:#a9c9b4;--sun:#ffc94a;--coral:#ff7a59;--wood:#c98a4b}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Fredoka,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(4vw,12px) 60px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+header h1{font-size:clamp(26px,5vw,40px);line-height:1.05;margin:0;font-weight:700;flex:1 1 auto;text-wrap:balance}
+a{color:var(--sun)}
+.home{color:var(--soft);text-decoration:none;font-size:16px;min-height:44px;display:inline-flex;align-items:center}
+button,.btn{font:600 17px Fredoka,system-ui,sans-serif;min-height:48px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button.main,.btn.main{background:var(--sun);border-color:var(--sun);color:#1d1600}
+button.big{min-height:64px;font-size:21px;padding:0 28px;width:100%}
+button.small{min-height:40px;font-size:15px;padding:0 14px;border-width:1px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.pz{display:block;color:var(--ink);text-decoration:none;padding:0;overflow:hidden}
+.pz img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#0a1912}
+.pz div{padding:12px 14px}.pz b{font-size:21px;display:block}.pz span{color:var(--soft);font-size:15px}
+.pz:hover{border-color:var(--sun)}
+.muted{color:var(--soft)}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 5px var(--wood),0 10px 30px rgba(0,0,0,.45);margin:8px 0 18px}
+.stage canvas{display:block;width:100%;height:auto}
+.say{font-size:clamp(20px,3.4vw,26px);font-weight:600;line-height:1.25;margin:4px 0 12px;text-wrap:balance}
+.turn{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+.turn figure{margin:0;text-align:center}.turn canvas{width:120px;height:120px;background:#f4efe6;border-radius:12px;display:block}
+.turn figcaption{font-size:14px;color:var(--soft);margin-top:4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:44px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tip{font-size:15px;color:var(--soft);margin:10px 0 0}
+.log{list-style:none;margin:0;padding:0}
+.log li{padding:10px 0;border-top:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+.log li:first-child{border-top:0}
+.log .d{font-weight:600;white-space:nowrap}
+.log img{width:72px;height:54px;object-fit:cover;border-radius:6px}
+h2{font-size:24px;margin:26px 0 10px;font-weight:600}
+label{display:block;margin:12px 0 4px;color:var(--soft);font-size:15px}
+input[type=text],input[type=number],input[type=date],input[type=password],textarea,select{width:100%;font:17px Fredoka,system-ui,sans-serif;background:#0b1c14;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:48px}
+textarea{min-height:80px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stepper{display:flex;align-items:center;gap:8px}.stepper b{min-width:2.4em;text-align:center;font-size:22px}
+.msg{margin:12px 0;padding:12px 14px;border-radius:12px;background:#24452f;border:1px solid var(--line)}
+.msg.err{background:#4a2420;border-color:#7a3a30}
+.busy{display:inline-block;width:20px;height:20px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-4px}
+@keyframes spin{to{transform:rotate(360deg)}}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:18px;width:min(560px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.corner-wrap{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+.corner-wrap canvas{display:block;width:100%;height:auto;border-radius:10px}
+.corner-wrap .loupe{position:absolute;width:130px;height:130px;border-radius:50%;border:3px solid var(--sun);pointer-events:none;display:none;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+input[type=file]{display:none}
+@media (prefers-reduced-motion:reduce){.busy{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<dialog id="settings">
+  <h2 style="margin-top:0">Parent settings</h2>
+  <p class="muted">To save new puzzles and finished-puzzle records to GitHub, paste a GitHub key here. It stays in this browser only.</p>
+  <p class="muted" style="font-size:15px">Make one at <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained tokens</a>: Repository access “Only select repositories” → <b>kids-projects</b>; Permissions → <b>Contents: Read and write</b>.</p>
+  <label for="tok">GitHub key</label>
+  <input type="password" id="tok" autocomplete="off" placeholder="github_pat_…">
+  <label for="kid">Puzzler's name (used in the log)</label>
+  <input type="text" id="kid" placeholder="Miles">
+  <div id="setmsg"></div>
+  <div class="row" style="margin-top:16px;justify-content:flex-end">
+    <button class="small" id="setForget">Remove key</button>
+    <button class="small" id="setCancel">Close</button>
+    <button class="small main" id="setSave">Save</button>
+  </div>
+</dialog>
+
+<script src="matcher.js"></script>
+<script>
+'use strict';
+const OWNER = 'vicirus', REPO = 'kids-projects', BRANCH = 'main', DIR = 'puzzle-helper';
+const $ = (s, el = document) => el.querySelector(s);
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const kidName = () => localStorage.getItem('ph.kid') || 'Miles';
+const token = () => localStorage.getItem('ph.token') || '';
+const nth = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const prettyDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); };
+
+// ---------------- GitHub ----------------
+const gh = {
+  async req(path, opt = {}) {
+    const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/${path}`, { ...opt, headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token(), ...(opt.headers || {}) } });
+    if (!r.ok) { const e = new Error(`GitHub said ${r.status}` + (r.status === 401 ? ' (the key is wrong or expired)' : r.status === 403 || r.status === 404 ? ' (the key may not have write access to kids-projects)' : '')); e.status = r.status; throw e; }
+    return r;
+  },
+  async get(path) { const j = await (await this.req(`contents/${DIR}/${path}?ref=${BRANCH}&t=${Date.now()}`)).json(); return { sha: j.sha, text: b64dec(j.content) }; },
+  async raw(path) { return (await this.req(`contents/${DIR}/${path}?ref=${BRANCH}`, { headers: { Accept: 'application/vnd.github.raw' } })).blob(); },
+  async put(path, b64, message, sha) {
+    const body = { message, content: b64, branch: BRANCH }; if (sha) body.sha = sha;
+    return (await this.req(`contents/${DIR}/${path}`, { method: 'PUT', body: JSON.stringify(body) })).json();
+  }
+};
+function b64dec(s) { const bin = atob(s.replace(/\n/g, '')); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
+function b64enc(str) { const bytes = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); }
+function blobB64(blob) { return new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result.split(',')[1]); fr.readAsDataURL(blob); }); }
+
+// ---------------- catalogue ----------------
+let catalog = null;          // { puzzles: [...] }
+const localImages = {};      // src -> object URL, for pictures saved this visit (Pages may not have them yet)
+async function loadCatalog() {
+  if (token()) { try { catalog = JSON.parse((await gh.get('puzzles.json')).text); return; } catch (e) { console.warn(e); } }
+  catalog = await (await fetch('puzzles.json?t=' + Date.now())).json();
+}
+// change the catalogue on GitHub: re-read, apply the change, write; retry once on a clash
+async function saveCatalog(change, message) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const cur = await gh.get('puzzles.json'); const data = JSON.parse(cur.text); change(data);
+    try { await gh.put('puzzles.json', b64enc(JSON.stringify(data, null, 2) + '\n'), message, cur.sha); catalog = data; return; }
+    catch (e) { if (e.status !== 409 || attempt) throw e; }
+  }
+}
+function loadImage(src) {
+  return new Promise((ok, no) => {
+    const im = new Image();
+    im.onload = () => ok(im);
+    im.onerror = async () => {
+      if (!token()) return no(new Error('Could not load ' + src));
+      try { const url = URL.createObjectURL(await gh.raw(src)); localImages[src] = url; const j = new Image(); j.onload = () => ok(j); j.onerror = no; j.src = url; } catch (e) { no(e); }
+    };
+    im.src = localImages[src] || src;
+  });
+}
+const imgSrc = src => localImages[src] || src;
+const refCache = {};
+async function getRefs(p) {
+  const key = p.id + ':' + p.rows + 'x' + p.cols + ':' + p.refs.map(r => r.src).join('|');
+  if (!refCache[key]) {
+    const imgs = await Promise.all(p.refs.map(r => loadImage(r.src)));
+    refCache[key] = { imgs, refs: imgs.map(im => PuzzleMatcher.prepareRef(im, p.rows, p.cols)) };
+  }
+  return refCache[key];
+}
+
+// ---------------- routing ----------------
+window.addEventListener('hashchange', route);
+async function route() {
+  const h = location.hash.slice(1) || '/';
+  try {
+    if (!catalog) { app.innerHTML = '<p class="say"><span class="busy"></span> Getting the puzzles…</p>'; await loadCatalog(); }
+    const m = h.match(/^\/p\/([\w-]+)$/), a = h.match(/^\/add(?:\/([\w-]+))?$/);
+    if (m) return showPuzzle(m[1]);
+    if (a) return showAdd(a[1]);
+    showHome();
+  } catch (e) { app.innerHTML = `<div class="msg err">Something went wrong: ${esc(e.message)}</div><a class="btn" href="#/">Back</a>`; }
+  window.scrollTo(0, 0);
+}
+function head(title, back) {
+  return `<header>${back ? `<a class="home" href="${back}">← Back</a>` : `<a class="home" href="../">← Kids' Projects</a>`}<h1 style="flex-basis:100%">${esc(title)}</h1></header>`;
+}
+
+// ---------------- home ----------------
+function showHome() {
+  const ps = catalog.puzzles;
+  app.innerHTML = head(`${kidName()}'s Puzzle Helper`) + `
+    <p class="muted" style="margin-top:-6px">Stuck on a piece? Pick your puzzle, take a photo of the piece, and get a hint for where it goes.</p>
+    <div class="grid">${ps.map(p => {
+      const done = (p.log || []).length, last = done ? p.log[p.log.length - 1].date : '';
+      return `<a class="card pz" href="#/p/${p.id}"><img src="${esc(imgSrc(p.refs[0].src))}" alt="" loading="lazy"><div><b>${esc(p.name)}</b>
+        <span>${esc(p.brand || '')}${p.brand ? ' · ' : ''}${p.boxPieces || p.rows * p.cols} pieces · finished ${done} time${done === 1 ? '' : 's'}${last ? ' · last ' + esc(prettyDate(last)) : ''}</span></div></a>`;
+    }).join('')}</div>
+    <div class="row" style="margin-top:20px">
+      <a class="btn main" href="#/add">+ Add a puzzle</a>
+      <button class="small" id="openSet">Parent settings</button>
+    </div>
+    ${token() ? '' : '<p class="tip">You can find pieces in the puzzles above right away. To add puzzles or log finished ones, a parent needs to set up saving in Parent settings.</p>'}`;
+  $('#openSet').onclick = openSettings;
+}
+
+// ---------------- puzzle page ----------------
+let current = null; // { p, refs, imgs, result, stage, pick, pieceCanvas }
+async function showPuzzle(id) {
+  const p = catalog.puzzles.find(x => x.id === id);
+  if (!p) { app.innerHTML = head('Puzzle not found', '#/') + '<p>That puzzle is not in the list.</p>'; return; }
+  current = { p, stage: 'idle', pick: 0 };
+  app.innerHTML = head(p.name, '#/') + `
+    <div class="stage"><canvas id="view"></canvas></div>
+    <div id="panel"><p class="say"><span class="busy"></span> Getting the puzzle picture ready…</p></div>
+    <input type="file" id="cam" accept="image/*" capture="environment">
+    <input type="file" id="pick" accept="image/*">
+    <h2>Puzzle log</h2>
+    <div class="card"><ul class="log" id="log"></ul>
+      <div class="row" style="margin-top:12px"><button class="main" id="finished">We finished it!</button><a class="btn small" href="#/add/${p.id}">Add another picture</a></div>
+    </div>
+    <p class="tip">${p.rows} rows × ${p.cols} columns = ${p.rows * p.cols} pieces${p.boxPieces && p.boxPieces !== p.rows * p.cols ? ` (the box says ${p.boxPieces})` : ''}. Hint pictures: ${p.refs.map(r => r.kind === 'box' ? 'the box' : 'the finished puzzle').join(' and ')}.</p>`;
+  renderLog();
+  $('#finished').onclick = openFinished;
+  $('#cam').onchange = e => e.target.files[0] && findPiece(e.target.files[0]);
+  $('#pick').onchange = e => e.target.files[0] && findPiece(e.target.files[0]);
+  try {
+    const r = await getRefs(p); if (current?.p !== p) return;
+    Object.assign(current, r);
+    drawView(); idlePanel();
+  } catch (e) { $('#panel').innerHTML = `<div class="msg err">Could not load the puzzle picture. ${esc(e.message)}</div>`; }
+}
+function renderLog() {
+  const L = (current.p.log || []).slice().reverse();
+  $('#log').innerHTML = L.length ? L.map(e => `<li>${e.photo ? `<img src="${esc(imgSrc(e.photo))}" alt="">` : ''}<div><span class="d">${esc(prettyDate(e.date))}</span> · ${esc(e.who || '')}
+    <div class="muted">${e.hints ? `${e.hints} hint${e.hints === 1 ? '' : 's'} used` : 'No hints'}${e.note ? ' · ' + esc(e.note) : ''}</div></div></li>`).join('')
+    : '<li class="muted">Not finished yet. You can do it!</li>';
+}
+function idlePanel() {
+  current.stage = 'idle';
+  $('#panel').innerHTML = `
+    <button class="big main" id="shoot">📷 Where does my piece go?</button>
+    <div class="row" style="margin-top:10px"><button class="small" id="choose">Choose a photo instead</button></div>
+    <p class="tip">Put the piece picture-side up on plain paper, then take the photo from straight above, close enough that the piece fills about a third of the photo. Keep it out of shadows.</p>
+    ${hintsUsed() ? `<p class="tip">Hints used so far this time: ${hintsUsed()}</p>` : ''}`;
+  $('#shoot').onclick = () => $('#cam').click();
+  $('#choose').onclick = () => $('#pick').click();
+}
+const hintKey = () => 'ph.hints.' + current.p.id;
+const hintsUsed = () => +(localStorage.getItem(hintKey()) || 0);
+function addHint() { localStorage.setItem(hintKey(), hintsUsed() + 1); }
+
+async function findPiece(file) {
+  $('#cam').value = ''; $('#pick').value = '';
+  $('#panel').innerHTML = '<p class="say"><span class="busy"></span> Looking for where it goes…</p>';
+  await new Promise(r => setTimeout(r, 30));
+  try {
+    const url = URL.createObjectURL(file), im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('That photo could not be opened.')); i.src = url; });
+    await new Promise(r => setTimeout(r, 0));
+    const piece = PuzzleMatcher.preparePiece(im, current.refs[0]);
+    const res = PuzzleMatcher.match(current.refs, piece);
+    URL.revokeObjectURL(url);
+    Object.assign(current, { piece, result: res, pick: 0, stage: 'hint' });
+    addHint();
+    drawView(); hintPanel();
+  } catch (e) { console.error(e); $('#panel').innerHTML = `<div class="msg err">Hmm, that didn't work: ${esc(e.message)}</div>`; setTimeout(idlePanel, 2500); }
+}
+
+// words for where a cell is
+function placeWords(p, row, col) {
+  const v = row < p.rows / 3 ? 'top' : row >= p.rows * 2 / 3 ? 'bottom' : 'middle';
+  const h = col < p.cols / 3 ? 'left' : col >= p.cols * 2 / 3 ? 'right' : 'middle';
+  const part = v === 'middle' && h === 'middle' ? 'the middle' : v === 'middle' ? `the ${h} side` : h === 'middle' ? `the ${v}` : `the ${v} ${h}`;
+  let near = null, nd = 9;
+  for (const l of p.landmarks || []) { const d = Math.hypot(l.row - row, l.col - col); if (d < nd && d <= 1.5) { nd = d; near = l; } }
+  return { part, near: near && near.name };
+}
+function edgeWords(p, row, col) {
+  const er = row === 0 || row === p.rows - 1, ec = col === 0 || col === p.cols - 1;
+  return er && ec ? "It's a corner piece!" : er || ec ? "It's an edge piece, with a flat side." : '';
+}
+function hintPanel() {
+  const { p, result } = current, b = result.best[0], w = placeWords(p, b.row, b.col);
+  const sure = result.confident;
+  $('#panel').innerHTML = `
+    <p class="say">${sure ? 'It goes' : 'I think it goes'} ${w.near ? `near <b>${esc(w.near)}</b>, in ` : 'in '}${esc(w.part)} of the puzzle. ${sure ? edgeWords(p, b.row, b.col) : ''}</p>
+    <p class="muted">Look in the bright part of the picture.</p>
+    <div class="row"><button class="main" id="exact">Show me exactly</button><button id="again">📷 Another piece</button></div>`;
+  $('#exact').onclick = () => { current.stage = 'exact'; drawView(); exactPanel(); };
+  $('#again').onclick = () => $('#cam').click();
+}
+function exactPanel() {
+  const { p, result } = current, b = result.best[current.pick];
+  const sure = result.confident && current.pick === 0;
+  $('#panel').innerHTML = `
+    <p class="say">${sure ? 'Here!' : current.pick ? `Maybe here?` : 'Try here first.'} ${nth(b.row + 1)} row down, ${nth(b.col + 1)} from the left. ${edgeWords(p, b.row, b.col)}</p>
+    <div class="turn">
+      <figure><canvas id="pc" width="240" height="240"></canvas><figcaption>Turn your piece like this</figcaption></figure>
+      <figure><canvas id="cc" width="240" height="240"></canvas><figcaption>That part of the picture</figcaption></figure>
+    </div>
+    ${sure ? '' : `<p class="muted">Not sure about this one. If it doesn't fit, try another spot:</p>
+      <div class="chips" style="margin-bottom:12px">${result.best.slice(0, 3).map((c, i) => `<button class="small" data-i="${i}" aria-pressed="${i === current.pick}">Spot ${i + 1}</button>`).join('')}</div>`}
+    <div class="row"><button class="main" id="again">📷 Another piece</button><button id="done">Done</button></div>`;
+  drawPiece($('#pc'), b.rot); drawCell($('#cc'), b);
+  $('#panel').querySelectorAll('[data-i]').forEach(el => el.onclick = () => { current.pick = +el.dataset.i; drawView(); exactPanel(); });
+  $('#again').onclick = () => $('#cam').click();
+  $('#done').onclick = () => { current.result = null; drawView(); idlePanel(); };
+}
+
+// the big picture, with spotlight (hint) or box (exact)
+function drawView() {
+  const cv = $('#view'); if (!cv || !current.imgs) return;
+  const im = current.imgs[0], W = Math.min(1470, im.naturalWidth), H = Math.round(W * im.naturalHeight / im.naturalWidth);
+  cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  x.drawImage(im, 0, 0, W, H);
+  const { p, result } = current; if (!result) return;
+  const cw = W / p.cols, ch = H / p.rows;
+  if (current.stage === 'hint') {
+    const show = result.confident ? result.best.slice(0, 1) : result.best.slice(0, 3);
+    const m = document.createElement('canvas'); m.width = W; m.height = H; const mx = m.getContext('2d');
+    mx.fillStyle = 'rgba(0,0,0,.72)'; mx.fillRect(0, 0, W, H); mx.globalCompositeOperation = 'destination-out';
+    for (const b of show) {
+      // spotlight centre is nudged off the exact cell so the hint does not give it away
+      const jx = ((b.col * 7 + b.row * 3) % 5 - 2) / 4, jy = ((b.col * 3 + b.row * 5) % 5 - 2) / 4;
+      const cx = (b.col + 0.5 + jx * 0.8) * cw, cy = (b.row + 0.5 + jy * 0.8) * ch, r = 1.9 * Math.max(cw, ch);
+      const g = mx.createRadialGradient(cx, cy, r * 0.25, cx, cy, r); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      mx.fillStyle = g; mx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+    }
+    x.drawImage(m, 0, 0);
+  } else if (current.stage === 'exact') {
+    x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, 0, W, H);
+    const b = result.best[current.pick];
+    x.save(); x.beginPath(); x.rect(b.col * cw, b.row * ch, cw, ch); x.clip(); x.drawImage(im, 0, 0, W, H); x.restore();
+    x.lineWidth = Math.max(4, cw / 14); x.strokeStyle = '#ffc94a'; x.strokeRect(b.col * cw, b.row * ch, cw, ch);
+    // a ring so it is easy to spot on a small screen
+    x.beginPath(); x.arc((b.col + 0.5) * cw, (b.row + 0.5) * ch, Math.max(cw, ch) * 1.1, 0, 7); x.lineWidth = Math.max(3, cw / 20); x.strokeStyle = 'rgba(255,201,74,.8)'; x.stroke();
+  }
+}
+// the photographed piece, cut out and turned the way it sits in the puzzle
+function drawPiece(cv, rotDeg) {
+  const { piece } = current, s = piece.seg, src = piece.canvas;
+  const cut = document.createElement('canvas'); cut.width = s.w; cut.height = s.h; const cx = cut.getContext('2d');
+  cx.drawImage(src, 0, 0, s.w, s.h); const id = cx.getImageData(0, 0, s.w, s.h);
+  for (let i = 0; i < s.mask.length; i++) id.data[i * 4 + 3] = s.mask[i] ? 255 : 0; cx.putImageData(id, 0, 0);
+  const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
+  const [x0, y0, x1, y1] = s.box, size = Math.max(x1 - x0, y1 - y0) * 1.1, k = cv.width / size;
+  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+  x.save(); x.translate(cv.width / 2, cv.height / 2); x.rotate(rotDeg * Math.PI / 180); x.scale(k, k); x.drawImage(cut, -mx, -my); x.restore();
+}
+function drawCell(cv, b) {
+  const im = current.imgs[0], p = current.p, cw = im.naturalWidth / p.cols, ch = im.naturalHeight / p.rows, s = Math.max(cw, ch) * 1.7;
+  const cx = (b.col + 0.5) * cw, cy = (b.row + 0.5) * ch, x = cv.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, cv.width, cv.height);
+  x.drawImage(im, cx - s / 2, cy - s / 2, s, s, 0, 0, cv.width, cv.height);
+  const k = cv.width / s; x.lineWidth = 3; x.strokeStyle = '#ffc94a'; x.strokeRect(cv.width / 2 - cw * k / 2, cv.height / 2 - ch * k / 2, cw * k, ch * k);
+}
+
+// ---------------- finished! ----------------
+function openFinished() {
+  const d = document.createElement('dialog'), p = current.p;
+  d.innerHTML = `<h2 style="margin-top:0">🎉 You finished ${esc(p.name)}!</h2>
+    <div class="two"><div><label for="fd">Date</label><input type="date" id="fd" value="${today()}"></div>
+    <div><label for="fw">Who</label><input type="text" id="fw" value="${esc(kidName())}"></div></div>
+    <label for="fh">Hints used</label><input type="number" id="fh" min="0" value="${hintsUsed()}">
+    <label for="fn">Note (optional)</label><textarea id="fn" placeholder="Did it with Dad, took 40 minutes…"></textarea>
+    <label>Photo of the finished puzzle (optional)</label>
+    <div class="row"><button class="small" id="fp">📷 Add a photo</button><span id="fpn" class="muted"></span></div>
+    <input type="file" id="fpf" accept="image/*">
+    <div id="fmsg"></div>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="small" id="fc">Cancel</button><button class="small main" id="fs">Save to the log</button></div>`;
+  document.body.appendChild(d); d.showModal();
+  let photo = null;
+  $('#fp', d).onclick = () => $('#fpf', d).click();
+  $('#fpf', d).onchange = e => { photo = e.target.files[0] || null; $('#fpn', d).textContent = photo ? 'Photo added' : ''; };
+  $('#fc', d).onclick = () => { d.close(); d.remove(); };
+  $('#fs', d).onclick = async () => {
+    if (!token()) { $('#fmsg', d).innerHTML = '<div class="msg err">Saving needs a GitHub key. Ask a parent to open Parent settings on the home page.</div>'; return; }
+    const entry = { date: $('#fd', d).value || today(), who: $('#fw', d).value.trim(), hints: Math.max(0, +$('#fh', d).value || 0) };
+    const note = $('#fn', d).value.trim(); if (note) entry.note = note;
+    $('#fs', d).disabled = true; $('#fmsg', d).innerHTML = '<p><span class="busy"></span> Saving…</p>';
+    try {
+      if (photo) {
+        const im = await fileImage(photo), c = PuzzleMatcher.drawScaled(im, 1470);
+        const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.86));
+        const path = `puzzles/${p.id}/log-${entry.date}-${Date.now().toString(36)}.jpg`;
+        await gh.put(path, await blobB64(blob), `Puzzle helper: photo of ${p.name} finished`);
+        localImages[path] = URL.createObjectURL(blob); entry.photo = path;
+      }
+      await saveCatalog(data => { const q = data.puzzles.find(x => x.id === p.id); (q.log = q.log || []).push(entry); }, `Puzzle helper: ${entry.who || 'someone'} finished ${p.name}`);
+      localStorage.removeItem(hintKey());
+      current.p = catalog.puzzles.find(x => x.id === p.id); renderLog(); d.close(); d.remove();
+      if (current.stage === 'idle') idlePanel();
+    } catch (e) { $('#fmsg', d).innerHTML = `<div class="msg err">Could not save: ${esc(e.message)}</div>`; $('#fs', d).disabled = false; }
+  };
+}
+function fileImage(file) { return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('That photo could not be opened.')); i.src = URL.createObjectURL(file); }); }
+
+// ---------------- add a puzzle / add a picture ----------------
+async function showAdd(existingId) {
+  const ex = existingId ? catalog.puzzles.find(x => x.id === existingId) : null;
+  const st = { img: null, corners: null, rot: 0, rows: ex ? ex.rows : 0, cols: ex ? ex.cols : 0, out: null, kind: ex ? 'finished' : 'finished' };
+  app.innerHTML = head(ex ? `Add a picture to ${ex.name}` : 'Add a puzzle', ex ? `#/p/${ex.id}` : '#/') + `
+    ${token() ? '' : '<div class="msg">Heads up: saving needs a GitHub key (Parent settings on the home page). You can still try the steps.</div>'}
+    <div class="card" id="s1">
+      <p class="say" style="margin-top:0">1. Take a photo of the finished puzzle, or of the box picture</p>
+      <p class="muted">From straight above, in even light, with the whole puzzle in the photo.</p>
+      <div class="row"><button class="main" id="ashoot">📷 Take photo</button><button class="small" id="achoose">Choose a photo</button></div>
+      <input type="file" id="acam" accept="image/*" capture="environment"><input type="file" id="apick" accept="image/*">
+    </div>
+    <div class="card" id="s2" style="margin-top:14px;display:none">
+      <p class="say" style="margin-top:0">2. Drag the 4 dots onto the puzzle's corners</p>
+      <div class="corner-wrap" id="cw"><canvas id="cv"></canvas><canvas class="loupe" id="loupe" width="130" height="130"></canvas></div>
+      <div class="row" style="margin-top:10px"><button class="main" id="straight">Straighten it</button></div>
+    </div>
+    <div class="card" id="s3" style="margin-top:14px;display:none">
+      <p class="say" style="margin-top:0">3. Check the picture and the grid</p>
+      <p class="muted">Turn it so it's the right way up. ${ex ? '' : 'Then set the rows and columns until the lines sit on the cuts between pieces.'}</p>
+      <div class="stage"><canvas id="prev"></canvas></div>
+      <div class="row"><button class="small" id="rot">↻ Turn</button></div>
+      ${ex ? '' : `<div class="two" style="margin-top:12px">
+        <div><label>Rows (top to bottom)</label><div class="stepper"><button class="small" data-d="rows,-1">−</button><b id="rv"></b><button class="small" data-d="rows,1">+</button></div></div>
+        <div><label>Columns (left to right)</label><div class="stepper"><button class="small" data-d="cols,-1">−</button><b id="cv2"></b><button class="small" data-d="cols,1">+</button></div></div>
+      </div><p class="muted" id="cnt"></p>`}
+    </div>
+    <div class="card" id="s4" style="margin-top:14px;display:none">
+      <p class="say" style="margin-top:0">4. ${ex ? 'Save it' : 'Name it and save'}</p>
+      ${ex ? '' : `<label for="nm">Puzzle name</label><input type="text" id="nm" placeholder="Jungle Waterhole">
+      <div class="two"><div><label for="br">Brand (optional)</label><input type="text" id="br" placeholder="Ravensburger"></div>
+      <div><label for="bp">Pieces on the box</label><input type="number" id="bp" min="4" placeholder="100"></div></div>`}
+      <label for="kd">This picture is…</label>
+      <select id="kd"><option value="finished">a photo of the finished puzzle</option><option value="box">the picture on the box</option></select>
+      ${ex ? '' : `<label class="row" style="color:var(--ink);gap:8px"><input type="checkbox" id="fin" checked style="width:22px;height:22px"> We just finished it (add to the log)</label>`}
+      <div id="amsg"></div>
+      <div class="row" style="margin-top:14px"><button class="main" id="asave">Save puzzle</button></div>
+    </div>`;
+  const show = id => $(id).style.display = '';
+  $('#ashoot').onclick = () => $('#acam').click(); $('#achoose').onclick = () => $('#apick').click();
+  const onFile = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    st.img = PuzzleMatcher.drawScaled(await fileImage(f), 2400);
+    const W = st.img.width, H = st.img.height;
+    st.corners = [[W * .12, H * .12], [W * .88, H * .12], [W * .88, H * .88], [W * .12, H * .88]];
+    show('#s2'); cornerEditor(st); $('#s2').scrollIntoView({ behavior: 'smooth' });
+  };
+  $('#acam').onchange = onFile; $('#apick').onchange = onFile;
+  $('#straight').onclick = () => {
+    st.flat = straighten(st.img, st.corners);
+    if (!ex && !st.rows) { const n = 100, a = st.flat.width / st.flat.height; st.cols = Math.max(2, Math.round(Math.sqrt(n * a))); st.rows = Math.max(2, Math.round(n / st.cols)); }
+    show('#s3'); show('#s4'); drawPreview(st, !!ex); $('#s3').scrollIntoView({ behavior: 'smooth' });
+  };
+  $('#rot').onclick = () => { st.rot = (st.rot + 1) % 4; if (!ex) [st.rows, st.cols] = [st.cols, st.rows]; drawPreview(st, !!ex); };
+  app.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const [k, d] = b.dataset.d.split(','); st[k] = Math.max(1, Math.min(60, st[k] + +d)); drawPreview(st, !!ex); });
+  const bp = $('#bp'); if (bp) bp.oninput = () => { const n = +bp.value; if (n >= 4 && st.flat) { const a = st.out.width / st.out.height; st.cols = Math.max(2, Math.round(Math.sqrt(n * a))); st.rows = Math.max(2, Math.round(n / st.cols)); drawPreview(st, false); } };
+  $('#asave').onclick = async () => {
+    const msg = $('#amsg'); msg.innerHTML = '';
+    if (!st.out) return;
+    if (!token()) { msg.innerHTML = '<div class="msg err">Saving needs a GitHub key. Open Parent settings on the home page first.</div>'; return; }
+    const kind = $('#kd').value;
+    let id, name;
+    if (ex) { id = ex.id; name = ex.name; }
+    else {
+      name = $('#nm').value.trim(); if (!name) { msg.innerHTML = '<div class="msg err">Give the puzzle a name.</div>'; return; }
+      id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'puzzle'; let k = 2, base = id;
+      while (catalog.puzzles.some(x => x.id === id)) id = base + '-' + k++;
+    }
+    $('#asave').disabled = true; msg.innerHTML = '<p><span class="busy"></span> Saving the picture…</p>';
+    try {
+      const blob = await new Promise(ok => st.out.toBlob(ok, 'image/jpeg', 0.88));
+      const path = `puzzles/${id}/${kind}-${Date.now().toString(36)}.jpg`;
+      await gh.put(path, await blobB64(blob), `Puzzle helper: picture for ${name}`);
+      localImages[path] = URL.createObjectURL(blob);
+      msg.innerHTML = '<p><span class="busy"></span> Saving the puzzle list…</p>';
+      if (ex) {
+        await saveCatalog(data => { const q = data.puzzles.find(x => x.id === id); const r = { src: path, kind }; if (kind === 'finished') q.refs.unshift(r); else q.refs.push(r); }, `Puzzle helper: add a ${kind} picture to ${name}`);
+      } else {
+        const entry = { id, name, rows: st.rows, cols: st.cols, added: today(), refs: [{ src: path, kind }], landmarks: [], log: [] };
+        const brand = $('#br').value.trim(), boxPieces = +$('#bp').value; if (brand) entry.brand = brand; if (boxPieces) entry.boxPieces = boxPieces;
+        if ($('#fin').checked) entry.log.push({ date: today(), who: kidName(), hints: 0, note: 'Finished! This photo is now the hint picture.' });
+        await saveCatalog(data => data.puzzles.push(entry), `Puzzle helper: add ${name}`);
+      }
+      location.hash = '#/p/' + id;
+    } catch (e) { msg.innerHTML = `<div class="msg err">Could not save: ${esc(e.message)}</div>`; $('#asave').disabled = false; }
+  };
+}
+
+function cornerEditor(st) {
+  const cv = $('#cv'), wrap = $('#cw'), loupe = $('#loupe'), img = st.img;
+  cv.width = img.width; cv.height = img.height;
+  const x = cv.getContext('2d');
+  const draw = () => {
+    x.drawImage(img, 0, 0); const c = st.corners, r = Math.max(img.width, img.height) / 60;
+    x.fillStyle = 'rgba(255,201,74,.15)'; x.strokeStyle = '#ffc94a'; x.lineWidth = r / 3;
+    x.beginPath(); c.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.fill(); x.stroke();
+    c.forEach(p => { x.beginPath(); x.arc(p[0], p[1], r, 0, 7); x.fillStyle = 'rgba(255,201,74,.55)'; x.fill(); x.lineWidth = r / 4; x.strokeStyle = '#1d1600'; x.stroke(); });
+  };
+  draw();
+  let drag = -1;
+  const pos = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * img.width / b.width, (e.clientY - b.top) * img.height / b.height, e.clientX - b.left, e.clientY - b.top]; };
+  const showLoupe = (p) => {
+    const z = 3, L = 130, sc = cv.getBoundingClientRect().width / img.width, srcS = L / z / sc;
+    loupe.style.display = 'block';
+    let lx = p[2] - L / 2, ly = p[3] - L - 40; if (ly < 0) ly = p[3] + 40; loupe.style.left = lx + 'px'; loupe.style.top = ly + 'px';
+    const lc = loupe.getContext('2d'); lc.fillStyle = '#000'; lc.fillRect(0, 0, L, L);
+    lc.drawImage(img, p[0] - srcS / 2, p[1] - srcS / 2, srcS, srcS, 0, 0, L, L);
+    lc.strokeStyle = '#ffc94a'; lc.lineWidth = 1.5; lc.beginPath(); lc.moveTo(L / 2, 0); lc.lineTo(L / 2, L); lc.moveTo(0, L / 2); lc.lineTo(L, L / 2); lc.stroke();
+  };
+  wrap.onpointerdown = e => {
+    const p = pos(e); let best = 1e9; const tol = Math.max(img.width, img.height) / 8;
+    st.corners.forEach((c, i) => { const d = Math.hypot(c[0] - p[0], c[1] - p[1]); if (d < best && d < tol) { best = d; drag = i; } });
+    if (drag >= 0) { wrap.setPointerCapture(e.pointerId); showLoupe(p); e.preventDefault(); }
+  };
+  wrap.onpointermove = e => { if (drag < 0) return; const p = pos(e); st.corners[drag] = [Math.max(0, Math.min(img.width, p[0])), Math.max(0, Math.min(img.height, p[1]))]; draw(); showLoupe(p); };
+  wrap.onpointerup = wrap.onpointercancel = () => { drag = -1; loupe.style.display = 'none'; };
+}
+// homography that maps the unit square corners to the 4 points
+function homography(pts) {
+  const A = [], b = [], uv = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  for (let i = 0; i < 4; i++) { const [u, v] = uv[i], [X, Y] = pts[i]; A.push([u, v, 1, 0, 0, 0, -u * X, -v * X]); b.push(X); A.push([0, 0, 0, u, v, 1, -u * Y, -v * Y]); b.push(Y); }
+  for (let c = 0; c < 8; c++) { let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r; [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+    for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; } }
+  return b.map((v, i) => v / A[i][i]);
+}
+function straighten(img, corners) {
+  // order the dots: top-left, top-right, bottom-right, bottom-left
+  const c = corners.slice(), cx = c.reduce((s, p) => s + p[0], 0) / 4, cy = c.reduce((s, p) => s + p[1], 0) / 4;
+  c.sort((p, q) => Math.atan2(p[1] - cy, p[0] - cx) - Math.atan2(q[1] - cy, q[0] - cx));
+  let s = 0; for (let i = 1; i < 4; i++) if (c[i][0] + c[i][1] < c[s][0] + c[s][1]) s = i;
+  const q = [0, 1, 2, 3].map(i => c[(s + i) % 4]);
+  const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const aspect = (d(q[0], q[1]) + d(q[3], q[2])) / (d(q[0], q[3]) + d(q[1], q[2]));
+  const W = 1470, H = Math.round(W / aspect);
+  const h = homography(q), src = img.getContext('2d').getImageData(0, 0, img.width, img.height).data, sw = img.width, sh = img.height;
+  const out = document.createElement('canvas'); out.width = W; out.height = H; const ox = out.getContext('2d'), od = ox.createImageData(W, H), o = od.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const u = (x + .5) / W, v = (y + .5) / H, w = h[6] * u + h[7] * v + 1, X = (h[0] * u + h[1] * v + h[2]) / w - .5, Y = (h[3] * u + h[4] * v + h[5]) / w - .5;
+    const x0 = Math.max(0, Math.min(sw - 2, Math.floor(X))), y0 = Math.max(0, Math.min(sh - 2, Math.floor(Y))), fx = Math.max(0, Math.min(1, X - x0)), fy = Math.max(0, Math.min(1, Y - y0));
+    const i00 = (y0 * sw + x0) * 4, i10 = i00 + 4, i01 = i00 + sw * 4, i11 = i01 + 4, j = (y * W + x) * 4;
+    for (let k = 0; k < 3; k++) o[j + k] = (src[i00 + k] * (1 - fx) + src[i10 + k] * fx) * (1 - fy) + (src[i01 + k] * (1 - fx) + src[i11 + k] * fx) * fy;
+    o[j + 3] = 255;
+  }
+  ox.putImageData(od, 0, 0); return out;
+}
+function drawPreview(st, fixedGrid) {
+  const f = st.flat, r = st.rot, W = r % 2 ? f.height : f.width, H = r % 2 ? f.width : f.height;
+  const out = document.createElement('canvas'); out.width = W; out.height = H; const ox = out.getContext('2d');
+  ox.translate(W / 2, H / 2); ox.rotate(r * Math.PI / 2); ox.drawImage(f, -f.width / 2, -f.height / 2);
+  // keep the saved picture at most 1470 wide
+  if (W > 1470) { const s = document.createElement('canvas'); s.width = 1470; s.height = Math.round(H * 1470 / W); s.getContext('2d').drawImage(out, 0, 0, s.width, s.height); st.out = s; } else st.out = out;
+  const pv = $('#prev'), o = st.out; pv.width = o.width; pv.height = o.height; const x = pv.getContext('2d'); x.drawImage(o, 0, 0);
+  x.strokeStyle = 'rgba(255,201,74,.9)'; x.lineWidth = 2;
+  for (let i = 1; i < st.cols; i++) { const X = i * o.width / st.cols; x.beginPath(); x.moveTo(X, 0); x.lineTo(X, o.height); x.stroke(); }
+  for (let j = 1; j < st.rows; j++) { const Y = j * o.height / st.rows; x.beginPath(); x.moveTo(0, Y); x.lineTo(o.width, Y); x.stroke(); }
+  if (!fixedGrid) { $('#rv').textContent = st.rows; $('#cv2').textContent = st.cols; $('#cnt').textContent = `${st.rows} × ${st.cols} = ${st.rows * st.cols} pieces`; }
+}
+
+// ---------------- settings ----------------
+function openSettings() {
+  const d = $('#settings'); $('#tok').value = token(); $('#kid').value = localStorage.getItem('ph.kid') || ''; $('#setmsg').innerHTML = ''; d.showModal();
+}
+$('#setCancel').onclick = () => $('#settings').close();
+$('#setForget').onclick = () => { localStorage.removeItem('ph.token'); $('#tok').value = ''; $('#setmsg').innerHTML = '<div class="msg">Key removed from this browser.</div>'; };
+$('#setSave').onclick = async () => {
+  const t = $('#tok').value.trim(), k = $('#kid').value.trim();
+  if (k) localStorage.setItem('ph.kid', k); else localStorage.removeItem('ph.kid');
+  if (t) {
+    localStorage.setItem('ph.token', t); $('#setmsg').innerHTML = '<p><span class="busy"></span> Checking the key…</p>';
+    try {
+      const r = await (await gh.req('')).json();
+      if (!r.permissions || !r.permissions.push) throw new Error('This key can read but not write to kids-projects.');
+      $('#setmsg').innerHTML = '<div class="msg">The key works. Saving is on.</div>'; catalog = null; setTimeout(() => { $('#settings').close(); route(); }, 900); return;
+    } catch (e) { $('#setmsg').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
+  }
+  $('#settings').close(); route();
+};
+
+route();
+</script>
+</body>
+</html>
