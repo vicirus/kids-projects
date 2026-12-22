@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rainbow Wars</title>
-<meta name="claude:search" content="Rainbow Wars is a side-view cabin defence game. Pick one of eight colour teams, each with its own special power such as fire walls, a moat, lightning, wind or a magic shield, then shoot arrows at small, medium and big enemies marching on your log cabin while airplanes drop bombs. Earn gold to buy archer towers, cabin upgrades and bombs, visit the snack shack to heal and change the weather and time of day, and beat every other colour team in rainbow order. Like a tower defence or castle defence game.">
+<meta name="claude:search" content="Rainbow Wars is a side-view cabin defence game. Pick one of eight colour teams, each with its own special power such as fire walls, a moat, lightning, wind or a magic shield, then shoot arrows at small, medium and big enemies marching on your log cabin while airplanes drop bombs. Earn gold to buy archer towers, cabin upgrades and bombs, ride a giant vacuum cleaner that sucks up enemies, visit the snack shack to heal and change the weather and time of day, and beat every other colour team in rainbow order. Like a tower defence or castle defence game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -43,6 +43,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .act button span{display:block;font:800 13px Nunito,sans-serif}
 #pw{background:#43a047}
 #sk{background:#e2557b}
+#vc{background:#546e7a}
+.act button[hidden]{display:none}
 .act button:disabled{opacity:.55;cursor:not-allowed}
 .shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;flex:1 1 100%}
 .shop button,.buy button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:56px;border-radius:12px;border:0;background:var(--panel);color:var(--pink);padding:6px 12px;font:800 15px/1.2 Nunito,sans-serif;text-align:left;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.3)}
@@ -121,11 +123,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div class="act">
      <button id="pw">Power<span id="pwS"></span></button>
      <button id="sk">Snack shack<span id="skS"></span></button>
+     <button id="vc" hidden>Vacuum cleaner<span id="vcS"></span></button>
     </div>
     <div class="shop" id="shop"></div>
    </div>
   </div>
-  <p class="help">Tap or click the battlefield to shoot arrows that way (hold to keep shooting). Move with the arrow buttons, A and D, or the arrow keys. Space shoots at the closest enemy, E uses your power.</p>
+  <p class="help">Tap or click the battlefield to shoot arrows that way (hold to keep shooting). Move with the arrow buttons, A and D, or the arrow keys. Space shoots at the closest enemy, E uses your power, V rides the vacuum cleaner.</p>
  </div>
 </header>
 
@@ -145,6 +148,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
      <li>Beat the teams in rainbow order: red needs 50 guys, orange 100, then 50 more each team.</li>
      <li>Beating a team gives you 50 gold and upgrades your cabin.</li>
      <li>Upgrade your cabin two times and the snack shack opens. Going in pauses the battle.</li>
+     <li>Save up 1,000 gold for the vacuum cleaner: ride it for 20 seconds and suck up enemy guys.</li>
      <li>If your HR or your cabin hits 0, you start all over again.</li>
     </ul>
    </div>
@@ -179,7 +183,7 @@ $('rb').innerHTML=T.map(t=>`<i style="background:${t.c}"></i>`).join('');
 $('bars').innerHTML=[['Small guy',2],['Medium guy',7],['Big guy',12],['Airplane',15]].map(([n,v])=>`<div class="row"><span>${n}</span><div style="width:${v/15*100}%"></div><em>${v}</em></div>`).join('');
 $('powers').innerHTML=T.map(t=>`<div style="border-color:${t.c}"><b>${t.n}: ${PW[t.n].n}</b>${PW[t.n].d}</div>`).join('');
 
-let g={me:3,oi:0,coins:0,lvl:0,archers:0,mode:'pick',wx:0,tod:0,t:0};
+let g={me:3,oi:0,coins:0,lvl:0,archers:0,vac:0,mode:'pick',wx:0,tod:0,t:0};
 let keys={},aim=null,holdL=false,holdR=false;
 
 function opps(){return T.filter((t,i)=>i!==g.me)}
@@ -191,7 +195,7 @@ function act(){return g.pa>0}
 
 function newBattle(){
  Object.assign(g,{kills:0,php:150,pmax:150,cmax:100+g.lvl*50,px:300,face:1,cool:0,spawn:1,plane:14,en:[],ar:[],pl:[],bo:[],fx:[],acool:[],t:0,
-  pa:0,pc:0,uses:pw().uses||0,plants:[],zap:null,wind:0});
+  va:0,vcd:0,pa:0,pc:0,uses:pw().uses||0,plants:[],zap:null,wind:0});
  g.chp=g.cmax;
 }
 
@@ -200,7 +204,8 @@ const SHOP=[
  {id:'fix',n:'Fix cabin',d:'+25 cabin HR',cost:10,ok:()=>g.chp<g.cmax,go:()=>{g.chp=Math.min(g.cmax,g.chp+25)}},
  {id:'up',n:'Upgrade cabin',d:'Bigger, +50 cabin HR',cost:60,ok:()=>g.lvl<7,go:()=>{g.lvl++;g.cmax+=50;g.chp+=50;pop(CAB-70,G-200,'Cabin upgraded!','#fff')}},
  {id:'cake',n:'Big cake',d:'+15 HR for you',cost:15,ok:()=>g.php<g.pmax,go:()=>{g.php=Math.min(g.pmax,g.php+15);pop(g.px,G-90,'+15 HR','#ff6b9a')}},
- {id:'bomb',n:'Bomb',d:'20 damage to a bunch',cost:20,ok:()=>g.en.length>0,go:dropBomb}
+ {id:'bomb',n:'Bomb',d:'20 damage to a bunch',cost:20,ok:()=>g.en.length>0,go:dropBomb},
+ {id:'vac',n:'Vacuum cleaner',d:'Ride it, suck up guys',cost:1000,ok:()=>!g.vac,go:()=>{g.vac=1;pop(g.px,G-120,'Vacuum cleaner!','#fff')}}
 ];
 $('shop').innerHTML=SHOP.map(s=>`<button id="b_${s.id}">${s.n} <b>${s.cost} gold</b><span>${s.d}</span></button>`).join('');
 SHOP.forEach(s=>$('b_'+s.id).onclick=()=>{if(g.mode==='play'&&g.coins>=s.cost&&s.ok()){g.coins-=s.cost;s.go()}});
@@ -231,6 +236,9 @@ function usePower(){
  if(n==='Pink'){g.wind=.8;g.en.forEach(e=>hit(e,5));g.pl.forEach(q=>hitPlane(q,5))}
 }
 $('pw').onclick=usePower;
+const VDUR=20,VCD=45;
+function useVac(){if(g.mode==='play'&&g.vac&&g.va<=0&&g.vcd<=0){g.va=VDUR;g.vcd=VCD}}
+$('vc').onclick=useVac;
 
 // shack
 function shackOpen(){return g.lvl>=2}
@@ -264,6 +272,8 @@ function barUI(){
  setUI('pwS','textContent',s);setUI('pw','disabled',dis);
  setUI('skS','textContent',shackOpen()?'Snacks, weather, time':'Upgrade cabin 2 times');
  setUI('sk','disabled',g.mode!=='play'||!shackOpen());
+ setUI('vc','hidden',!g.vac);
+ if(g.vac){setUI('vcS','textContent',g.va>0?`Riding: ${Math.ceil(g.va)}s left`:g.vcd>0?`Recharging: ${Math.ceil(g.vcd)}s`:'Ready! Tap to ride');setUI('vc','disabled',g.mode!=='play'||g.va>0||g.vcd>0)}
 }
 
 // picks
@@ -273,7 +283,7 @@ function drawPicks(){
 }
 $('picks').onclick=e=>{const b=e.target.closest('button');if(b){g.me=+b.dataset.i;drawPicks()}};
 drawPicks();
-$('go').onclick=()=>{g.oi=0;g.coins=0;g.lvl=0;g.archers=0;start()};
+$('go').onclick=()=>{g.oi=0;g.coins=0;g.lvl=0;g.archers=0;g.vac=0;start()};
 
 function start(){newBattle();g.mode='play';$('ovPick').hidden=true;$('ovMsg').hidden=true;last=performance.now()}
 function msg(t,p,b,fn){$('mT').textContent=t;$('mP').textContent=p;$('mB').textContent=b;$('mB').onclick=fn;$('ovMsg').hidden=false}
@@ -300,7 +310,7 @@ cv.addEventListener('pointermove',e=>{if(aim)aim=pt(e)});
 ['pointerup','pointercancel'].forEach(x=>cv.addEventListener(x,()=>aim=null));
 const hold=(id,on)=>{const b=$(id);b.addEventListener('pointerdown',e=>{on(true);e.preventDefault()});['pointerup','pointerleave','pointercancel'].forEach(x=>b.addEventListener(x,()=>on(false)))};
 hold('L',v=>holdL=v);hold('R',v=>holdR=v);
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k===' '&&g.mode==='play')e.preventDefault();if(k==='e'&&!e.repeat)usePower()});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(k===' '&&g.mode==='play')e.preventDefault();if(k==='e'&&!e.repeat)usePower();if(k==='v'&&!e.repeat)useVac()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 
 // game helpers
@@ -323,12 +333,21 @@ function on(n){return team()===n&&act()}
 
 function step(dt){
  g.t+=dt;
- g.pa=Math.max(0,g.pa-dt);g.pc=Math.max(0,g.pc-dt);g.wind=Math.max(0,g.wind-dt);
+ g.pa=Math.max(0,g.pa-dt);g.pc=Math.max(0,g.pc-dt);
+ const riding=g.va>0;g.va=Math.max(0,g.va-dt);if(!riding)g.vcd=Math.max(0,g.vcd-dt);g.wind=Math.max(0,g.wind-dt);
  if(g.zap){g.zap.t-=dt;if(g.zap.t<=0)g.zap=null}
- const sp=260*fast();
+ const sp=260*fast()*(riding?1.3:1);
  if(keys.a||keys.arrowleft||holdL){g.px-=sp*dt;g.face=-1}
  if(keys.d||keys.arrowright||holdR){g.px+=sp*dt;g.face=1}
- g.px=Math.max(CAB+40,Math.min(640,g.px));
+ g.px=Math.max(CAB+40,Math.min(riding?830:640,g.px));
+ if(riding){
+  const nz=g.px+70*g.face;
+  for(const e of g.en){
+   if(e.dead)continue;
+   if(!e.sk&&Math.abs(e.x-nz)<70&&(e.x-g.px)*g.face>0)e.sk=.001;
+   if(e.sk){e.sk=Math.min(1,e.sk+dt*2.5);e.x+=(nz-e.x)*Math.min(1,dt*8);if(e.sk>=1)hit(e,999)}
+  }
+ }
  g.cool-=dt;
  const rate=.24/fast(),bx=g.px+10*g.face,by=G-50;
  if(g.cool<=0){
@@ -354,6 +373,7 @@ function step(dt){
  const slow=on('Purple')?.5:1,weak=on('Purple')?3:1;
  for(const e of g.en){
   const K=KIND[e.k],stop=CAB+18*K.sc+6;
+  if(e.sk)continue;
   let s=K.sp*slow;
   if(on('Blue')&&e.x>MOAT[0]&&e.x<MOAT[1]+20)s*=.3;
   e.fl-=dt;e.w+=dt*s/12;
@@ -541,6 +561,30 @@ function wind(){
  cx.strokeStyle=`rgba(255,192,220,${g.wind})`;cx.lineWidth=4;cx.lineCap='round';
  for(let i=0;i<14;i++){const y=140+i*22,x=((1-g.wind/.8)*1200+i*67)%1100-100;cx.beginPath();cx.moveTo(x,y);cx.quadraticCurveTo(x+60,y-14,x+120,y);cx.stroke()}
 }
+function vacuum(){
+ const f=g.face,x=g.px,t=g.t;
+ cx.save();cx.translate(x,G);cx.scale(f,1);
+ cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(0,4,62,7,0,0,7);cx.fill();
+ // suction swirls
+ cx.strokeStyle='rgba(255,255,255,.75)';cx.lineWidth=3;cx.lineCap='round';
+ for(let i=0;i<4;i++){const k=((t*2.5+i/4)%1),r=70*(1-k)+6;cx.globalAlpha=k;cx.beginPath();cx.arc(72,-26,r,-.8,.8);cx.stroke()}
+ cx.globalAlpha=1;
+ // hose and nozzle
+ cx.strokeStyle='#37474f';cx.lineWidth=10;cx.beginPath();cx.moveTo(30,-40);cx.quadraticCurveTo(62,-60,64,-30);cx.stroke();
+ cx.fillStyle='#263238';cx.beginPath();cx.moveTo(58,-38);cx.lineTo(80,-46);cx.lineTo(80,-8);cx.lineTo(58,-18);cx.fill();
+ // body
+ const gr=cx.createLinearGradient(0,-70,0,-10);gr.addColorStop(0,'#b0bec5');gr.addColorStop(1,'#607d8b');
+ cx.fillStyle=gr;cx.beginPath();cx.roundRect(-55,-66,95,52,18);cx.fill();
+ cx.fillStyle=T[g.me].c;cx.fillRect(-55,-44,95,10);
+ cx.fillStyle='#cfd8dc';cx.beginPath();cx.ellipse(-20,-58,18,5,0,0,7);cx.fill();
+ cx.fillStyle='#ffc928';cx.beginPath();cx.arc(26,-56,5,0,7);cx.fill();
+ // wheels
+ for(const wx of [-36,22]){cx.fillStyle='#212121';cx.beginPath();cx.arc(wx,-12,12,0,7);cx.fill();cx.fillStyle='#9e9e9e';cx.beginPath();cx.arc(wx,-12,5,0,7);cx.fill();
+  cx.strokeStyle='#616161';cx.lineWidth=2;cx.beginPath();const a=t*10;cx.moveTo(wx+Math.cos(a)*9,-12+Math.sin(a)*9);cx.lineTo(wx-Math.cos(a)*9,-12-Math.sin(a)*9);cx.stroke()}
+ cx.restore();
+ person(x-12*f,G-62,T[g.me].c,.8,f,false,0,0);
+ cx.fillStyle='#fff';cx.font='800 13px Nunito,sans-serif';cx.textAlign='center';cx.fillText(`You: ${Math.ceil(g.va)}s`,x-12*f,G-140);
+}
 function spellTint(e){if(on('Purple')){cx.fillStyle='rgba(142,36,170,.35)';const b=body(e);cx.beginPath();cx.arc(b.x,b.y-10*KIND[e.k].sc,b.r+10,0,7);cx.fill()}}
 
 function hud(){
@@ -560,12 +604,15 @@ function draw(){
  if(!g.en){cabin();person(320,G,T[g.me].c,1,1,true,0,0);weather();return}
  moat();towers();cabin();fire();plants();
  for(const e of [...g.en].sort((a,b)=>KIND[b.k].sc-KIND[a.k].sc)){
-  const K=KIND[e.k];spellTint(e);person(e.x,G,opp().c,K.sc,-1,false,e.x>CAB+30?e.w:0,e.fl,true);
+  const K=KIND[e.k];
+  if(e.sk){cx.save();const nz=g.px+70*g.face;cx.translate(nz,G-28);cx.rotate(e.sk*8*g.face);cx.translate(-nz,-(G-28));person(e.x,G-28*e.sk,opp().c,K.sc*(1-e.sk*.85),-1,false,0,0,true);cx.restore();continue}
+  spellTint(e);person(e.x,G,opp().c,K.sc,-1,false,e.x>CAB+30?e.w:0,e.fl,true);
   if(e.hp<e.max)bar(e.x-22*K.sc-6,G-100*K.sc-14,44*K.sc+12,e.hp,e.max,'#ff5252');
  }
  const moving=keys.a||keys.d||keys.arrowleft||keys.arrowright||holdL||holdR;
- person(g.px,G,T[g.me].c,1,g.face,true,moving?g.t*14:0,0);
- cx.fillStyle='#fff';cx.font='800 13px Nunito,sans-serif';cx.textAlign='center';cx.fillText('You',g.px,G-96);
+ if(g.va>0)vacuum();
+ else{person(g.px,G,T[g.me].c,1,g.face,true,moving?g.t*14:0,0);
+ cx.fillStyle='#fff';cx.font='800 13px Nunito,sans-serif';cx.textAlign='center';cx.fillText('You',g.px,G-96)}
  for(const p of g.pl)plane(p,opp().c);
  for(const b of g.bo){cx.fillStyle='#222';cx.beginPath();cx.arc(b.x,b.y,9,0,7);cx.fill();cx.strokeStyle='#ff9800';cx.lineWidth=2;cx.beginPath();cx.moveTo(b.x,b.y-9);cx.lineTo(b.x+4,b.y-15);cx.stroke()}
  for(const a of g.ar)arrow(a);
@@ -590,12 +637,12 @@ function loop(now){
 }
 
 const h=window.claude?.hot;
-h?.snapshot?.(()=>({me:g.me,oi:g.oi,coins:g.coins,lvl:g.lvl,archers:g.archers,mode:g.mode,wx:g.wx,tod:g.tod}));
+h?.snapshot?.(()=>({me:g.me,oi:g.oi,coins:g.coins,lvl:g.lvl,archers:g.archers,vac:g.vac,mode:g.mode,wx:g.wx,tod:g.tod}));
 function boot(d){
  d=d||{};
  if(d.wx!=null){g.wx=d.wx;g.tod=d.tod}
  if(d.mode==='play'||d.mode==='between'||d.mode==='shack'){
-  Object.assign(g,{me:d.me,oi:d.oi,coins:d.coins,lvl:d.lvl,archers:d.archers});
+  Object.assign(g,{me:d.me,oi:d.oi,coins:d.coins,lvl:d.lvl,archers:d.archers,vac:d.vac||0});
   $('ovPick').hidden=true;g.mode='between';
   msg('Welcome back!',`Keep going against the ${opp().n} team.`,'Keep playing',start);
  }
