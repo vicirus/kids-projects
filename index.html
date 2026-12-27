@@ -1,18 +1,94 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kids' Projects</title>
-<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
-<style>body{margin:0;background:#0b0f24;color:#eef0ff;font:20px/1.5 "Patrick Hand",system-ui,sans-serif;padding:40px max(5vw,16px)}
-h1{font-size:clamp(36px,7vw,56px);margin:0 0 20px}a{display:block;max-width:520px;background:#141a3a;border:1px solid #2a3368;border-radius:16px;padding:18px 22px;color:#eef0ff;text-decoration:none}
-a b{font-size:26px;display:block}a:hover{border-color:#f7c873}</style></head>
-<body><h1>Kids' Projects</h1>
-<a href="planets/"><b>Planets and their moons</b>Jamie's 55 Flizza 3.0 and Miles's 95 Cinna 1.0, spinning with all their moons</a>
-<a href="birthday-cards/" style="margin-top:14px"><b>Birthday cards</b>Interactive birthday cards the kids made for their friends</a>
-<a href="jamies-castle/" style="margin-top:14px"><b>Jamie's Looping Castle</b>A snowy-night 3D movie of Jamie's magnetic-tile castle with the No. 4 train circling it</a>
-<a href="miles-house/" style="margin-top:14px"><b>Miles's Giant House</b>Miles's tile house and Jamie's castle, joined by the red bridge on a snowy night</a>
-<a href="marshmallow-bear/" style="margin-top:14px"><b>The Marshmallow Bear</b>Miles's campfire drawing and story, animated: Jeff, Will, a sneaky bear and a ring of fire</a>
-<a href="pool-surprise/" style="margin-top:14px"><b>The Pool Surprise</b>Jamie's pool drawing and story, animated: Jackson, Frank and two pools full of surprise sea creatures</a>
-<a href="puzzle-helper/" style="margin-top:14px"><b>Miles's Puzzle Helper</b>Stuck on a jigsaw piece? Snap a photo and get a hint for where it goes, plus a log of every puzzle finished</a>
-<a href="card-quest/" style="margin-top:14px"><b>Jamie's Card Quest</b>Jamie's card adventure game: climb 7 levels, beat turtle, snake, eagle, crab, spider, scorpion and eel bosses</a>
-<a href="rainbow-wars/" style="margin-top:14px"><b>Rainbow Wars</b>Miles's fighting game: pick a colour team, guard your cabin with bow and arrows, and beat all seven other teams</a>
-</body></html>
+<meta name="claude:search" content="A home-screen dashboard of games, animations and tools made by two kids. Big app-style icons open each project: a cabin defence game, a card adventure game, a galaxy of spinning planets, train-layout movies, animated stories, a puzzle helper and birthday cards. Night-sky background with rounded, colourful tiles like a tablet home screen or kids' arcade.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kids Projects">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0b0f24">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0f24;--ink:#f3f4ff;--dim:#b9bfe8;--gold:#ffd166}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse at 20% -10%,#2a2f6e 0,transparent 55%),radial-gradient(ellipse at 100% 110%,#3b1d5e 0,transparent 50%),var(--bg);background-attachment:fixed;color:var(--ink);font:500 18px/1.4 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) max(5vw,20px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(5vw,20px,env(safe-area-inset-left))}
+h1{font:600 clamp(36px,6vw,52px)/1.05 Fredoka,sans-serif;margin:8px 0 4px}
+.sub{color:var(--dim);margin:0 0 28px}
+h2{font:600 22px/1.2 Fredoka,sans-serif;margin:34px 0 14px;color:var(--gold)}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.feat a{display:flex;align-items:center;gap:18px;padding:18px;border-radius:28px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.1);color:var(--ink);text-decoration:none;transition:transform .15s,border-color .15s}
+.feat a:hover,.feat a:focus-visible{border-color:var(--gold);transform:translateY(-3px)}
+.feat svg{width:clamp(96px,14vw,128px);height:auto;flex:none;border-radius:26%;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.feat b{display:block;font:600 26px/1.1 Fredoka,sans-serif}
+.feat span{display:block;color:var(--dim);font-size:16px;margin-top:6px}
+.feat i{display:inline-block;font-style:normal;font-size:14px;margin-top:10px;padding:3px 12px;border-radius:12px;color:#14172e}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:24px 16px}
+.apps a{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--ink);text-decoration:none;font-size:16px;line-height:1.2;border-radius:20px;padding:6px 2px}
+.apps svg{width:88px;height:88px;border-radius:24%;box-shadow:0 8px 18px rgba(0,0,0,.45);transition:transform .15s}
+.apps a:hover svg,.apps a:focus-visible svg{transform:scale(1.07)}
+.apps small{display:block;color:var(--dim);font-size:13px}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.tip{margin-top:44px;color:var(--dim);font-size:15px;max-width:60ch}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="sky" id="sky" aria-hidden="true"></svg>
+<main>
+ <h1>Kids' Projects</h1>
+ <p class="sub">Games, planets and stories made by Jamie and Miles. Tap one to play.</p>
+
+ <h2>Play</h2>
+ <div class="feat" id="feat"></div>
+
+ <h2>More creations</h2>
+ <div class="apps" id="apps"></div>
+
+ <p class="tip">Every project has a round home button in the top corner that brings you back here.</p>
+</main>
+<script>
+{
+const ICON={
+ rainbow:`<svg viewBox="0 0 100 100"><defs><linearGradient id="rwS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f9bff"/><stop offset="1" stop-color="#bfe7ff"/></linearGradient></defs><rect width="100" height="100" fill="url(#rwS)"/>${['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa'].map((c,i)=>`<path d="M${8+i*5} 74a${42-i*5} ${42-i*5} 0 0 1 ${84-i*10} 0" fill="none" stroke="${c}" stroke-width="5.2"/>`).join('')}<path d="M0 78q50-10 100 0v22H0z" fill="#5aa845"/><rect x="30" y="58" width="30" height="22" fill="#8b5a2b"/><path d="M26 59l19-15 19 15z" fill="#5a2f1a"/><rect x="47" y="67" width="7" height="13" fill="#4a2a12"/><rect x="34" y="63" width="8" height="7" fill="#ffe9a8"/><path d="M38 44v-12l12 4-12 4" fill="#43a047" stroke="#555" stroke-width="1.5"/></svg>`,
+ cards:`<svg viewBox="0 0 100 100"><defs><radialGradient id="cqB" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#8a5a24"/><stop offset="1" stop-color="#2b1709"/></radialGradient></defs><rect width="100" height="100" fill="url(#cqB)"/><g transform="rotate(-18 50 70)"><rect x="26" y="26" width="34" height="48" rx="5" fill="#f2e4c4" stroke="#7a4a24" stroke-width="2"/><circle cx="43" cy="48" r="8" fill="#43a047"/></g><g transform="rotate(16 50 70)"><rect x="40" y="26" width="34" height="48" rx="5" fill="#f2e4c4" stroke="#7a4a24" stroke-width="2"/><path d="M57 40l-6 10h12z" fill="#e53935"/><rect x="55" y="50" width="4" height="10" fill="#7a4a24"/></g><rect x="33" y="22" width="34" height="50" rx="5" fill="#ffd166" stroke="#7a4a24" stroke-width="2"/><path d="M50 34l3.5 7.5 8 1-6 5.5 1.6 8-7.1-4-7.1 4 1.6-8-6-5.5 8-1z" fill="#c0392b"/><path d="M41 82h18l-3-6h-12z" fill="#ffd166"/></svg>`,
+ planets:`<svg viewBox="0 0 100 100"><defs><radialGradient id="plS" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#7fc4ff"/><stop offset="1" stop-color="#1565c0" stop-opacity="0"/></radialGradient><radialGradient id="plP" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffcc80"/><stop offset="1" stop-color="#d84315"/></radialGradient></defs><rect width="100" height="100" fill="#0a0e2a"/>${[[12,14],[82,10],[90,60],[18,84],[66,88],[40,8]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.2" fill="#fff"/>`).join('')}<circle cx="50" cy="50" r="30" fill="url(#plS)"/><ellipse cx="50" cy="50" rx="40" ry="16" fill="none" stroke="#8fa0ff" stroke-opacity=".6" stroke-width="1.5"/><ellipse cx="50" cy="50" rx="26" ry="10" fill="none" stroke="#8fa0ff" stroke-opacity=".5" stroke-width="1.2"/><circle cx="84" cy="58" r="8" fill="url(#plP)"/><circle cx="26" cy="43" r="4.5" fill="#9ccc65"/><circle cx="92" cy="50" r="2" fill="#ccc"/></svg>`,
+ castle:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#141a3a"/>${[[15,20],[75,14],[88,34],[30,10],[55,22]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#fff" opacity=".8"/>`).join('')}<path d="M0 80h100v20H0z" fill="#e8f0f8"/><g fill="#9fb3d9"><rect x="28" y="44" width="44" height="36"/><rect x="22" y="34" width="12" height="46"/><rect x="66" y="34" width="12" height="46"/><rect x="44" y="28" width="12" height="20"/></g><g fill="#e8f0f8"><path d="M20 34l8-10 8 10z"/><path d="M64 34l8-10 8 10z"/><path d="M42 28l8-12 8 12z"/></g><rect x="45" y="62" width="10" height="18" rx="5" fill="#141a3a"/><ellipse cx="50" cy="84" rx="44" ry="9" fill="none" stroke="#c0392b" stroke-width="3"/><rect x="72" y="84" width="14" height="8" rx="2" fill="#2e7d32"/></svg>`,
+ house:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#1b2350"/><path d="M0 82h100v18H0z" fill="#e8f0f8"/><rect x="10" y="40" width="40" height="42" fill="#ffb74d"/><path d="M6 42l24-22 24 22z" fill="#6d4c41"/><rect x="18" y="50" width="10" height="10" fill="#fff59d"/><rect x="34" y="62" width="10" height="20" fill="#5d4037"/><rect x="70" y="48" width="22" height="34" fill="#9fb3d9"/><path d="M68 48l13-12 13 12z" fill="#e8f0f8"/><path d="M50 62q10-10 20 0" fill="none" stroke="#e53935" stroke-width="5"/><rect x="50" y="60" width="20" height="4" fill="#e53935"/></svg>`,
+ bear:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#10261c"/><circle cx="50" cy="66" r="34" fill="#ff9800" opacity=".18"/><g fill="#6d4c41"><rect x="26" y="78" width="48" height="8" rx="4" transform="rotate(12 50 82)"/><rect x="26" y="78" width="48" height="8" rx="4" transform="rotate(-12 50 82)"/></g><path d="M50 30c10 14 16 22 14 34a14 14 0 0 1-28 0c-2-12 4-20 14-34z" fill="#e53935"/><path d="M50 46c6 8 9 13 8 19a8 8 0 0 1-16 0c-1-6 2-11 8-19z" fill="#ffca28"/><path d="M76 40l-18 18" stroke="#a1887f" stroke-width="2.5"/><rect x="72" y="32" width="10" height="10" rx="3" fill="#fff" transform="rotate(45 77 37)"/><circle cx="18" cy="38" r="3" fill="#fff59d"/><circle cx="26" cy="38" r="3" fill="#fff59d"/></svg>`,
+ pool:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#d7ccc8"/><rect x="12" y="20" width="76" height="62" rx="10" fill="#26c6da"/><rect x="16" y="24" width="68" height="54" rx="8" fill="#4dd0e1"/><path d="M20 44q8-5 16 0t16 0 16 0 16 0" fill="none" stroke="#e0f7fa" stroke-width="3"/><path d="M56 70l12-20 6 20z" fill="#546e7a"/><ellipse cx="34" cy="62" rx="10" ry="5" fill="#ff7043"/><path d="M24 62l-6-5v10z" fill="#ff7043"/><circle cx="38" cy="61" r="1.4" fill="#222"/></svg>`,
+ puzzle:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#2e7d32"/><path d="M26 30h16a8 8 0 1 1 16 0h16v16a8 8 0 1 0 0 16v16H58a8 8 0 1 1-16 0H26V62a8 8 0 1 0 0-16z" fill="#ffd166" stroke="#7a5a00" stroke-width="2.5"/><circle cx="72" cy="24" r="10" fill="none" stroke="#fff" stroke-width="4"/><path d="M79 31l9 9" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`,
+ cake:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#f06292"/><rect x="22" y="50" width="56" height="30" rx="6" fill="#fff3e0"/><path d="M22 58q7 6 14 0t14 0 14 0 14 0v-4H22z" fill="#8d6e63"/><rect x="18" y="78" width="64" height="6" rx="3" fill="#fff"/>${[34,50,66].map((x,i)=>`<rect x="${x-2}" y="34" width="4" height="16" fill="${['#42a5f5','#ffee58','#66bb6a'][i]}"/><path d="M${x} 24c3 4 3 7 0 9-3-2-3-5 0-9z" fill="#ffb300"/>`).join('')}</svg>`
+};
+const FEAT=[
+ {h:'rainbow-wars/',i:'rainbow',n:'Rainbow Wars',d:'Pick a colour team, use your power and guard your cabin.',by:'Miles',c:'#81d4fa'},
+ {h:'card-quest/',i:'cards',n:"Jamie's Card Quest",d:'Climb 7 levels and beat the boss at the top.',by:'Jamie',c:'#ffd166'},
+ {h:'planets/',i:'planets',n:'Planets and moons',d:'A whole galaxy of spinning solar systems.',by:'Jamie and Miles',c:'#c5b3ff'}
+];
+const APPS=[
+ {h:'jamies-castle/',i:'castle',n:"Jamie's Looping Castle",by:'Jamie'},
+ {h:'miles-house/',i:'house',n:"Miles's Giant House",by:'Miles'},
+ {h:'marshmallow-bear/',i:'bear',n:'The Marshmallow Bear',by:'Miles'},
+ {h:'pool-surprise/',i:'pool',n:'The Pool Surprise',by:'Jamie'},
+ {h:'puzzle-helper/',i:'puzzle',n:'Puzzle Helper',by:'Miles'},
+ {h:'birthday-cards/',i:'cake',n:'Birthday Cards',note:'for friends'}
+];
+document.getElementById('feat').innerHTML=FEAT.map(f=>`<a href="${f.h}">${ICON[f.i]}<div><b>${f.n}</b><span>${f.d}</span><i style="background:${f.c}">by ${f.by}</i></div></a>`).join('');
+document.getElementById('apps').innerHTML=APPS.map(a=>`<a href="${a.h}">${ICON[a.i]}<div>${a.n}<small>${a.note||'by '+a.by}</small></div></a>`).join('');
+// starry background
+const sky=document.getElementById('sky');
+const draw=()=>{const w=innerWidth,h=innerHeight;sky.setAttribute('viewBox',`0 0 ${w} ${h}`);let s='';for(let i=0;i<90;i++){const x=(i*397)%w,y=(i*211)%h,r=(i%4)*.35+.5;s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${.25+(i%5)*.12}"/>`}sky.innerHTML=s};
+draw();addEventListener('resize',draw);
+}
+</script>
+</body>
+</html>
